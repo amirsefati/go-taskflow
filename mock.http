@@ -28,7 +28,7 @@ curl -X POST http://localhost:8080/api/v1/auth/login \
 
 ###
 
-@TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXNrZmxvdyIsInN1YiI6IjIiLCJhdWQiOlsidGFza2Zsb3ctYXBpIl0sImV4cCI6MTc5NTk0NzYwNSwiaWF0IjoxNzk1OTQ2NzA1fQ.ilIRH9yjZJGapzrCJII_fxyrC7xiVs2M5LCbYiPg4ZM
+@TOKEN=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJ0YXNrZmxvdyIsInN1YiI6IjIiLCJhdWQiOlsidGFza2Zsb3ctYXBpIl0sImV4cCI6MTc5NTk1MTY0NiwiaWF0IjoxNzk1OTUwNzQ2fQ.R60PPI_5ohS_RA1tHyiF94txt-llY62ng5QjrrTCNDE
 
 ###
 curl http://localhost:8080/api/v1/auth/me \
@@ -76,3 +76,10 @@ curl http://localhost:8080/api/v1/projects \
   -H "Authorization: Bearer {{TOKEN}}" 
 
 ###
+
+curl -X POST http://localhost:8080/api/v1/tasks/1/comments \
+  -H "Authorization: Bearer {{TOKEN}}" \
+  -H "Content-Type: application/json" \
+  -d '{
+    "body": "Payment integration started."
+  }'

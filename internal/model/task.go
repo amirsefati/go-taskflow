@@ -17,7 +17,7 @@ type Task struct {
 
 	Description string `gorm:"type:text" json:"description"`
 
-	Status TaskStatus `gorm:"size:20;not null;default:todo;check:task_status,status IN ('todo','in_progress','done')" json:"status"`
+	Status TaskStatus `gorm:"size:20;not null;default:todo;check:task_status,status IN ('todo','in_progress','done')" json:"status" enum:"todo,in_progress,done"`
 
 	ProjectID uint `gorm:"index;not null" json:"project_id"`
 
