@@ -18,8 +18,9 @@ type APIResponse struct {
 }
 
 type ErrorBody struct {
-	Code    string `json:"code"`
-	Message string `json:"message"`
+	Code    string       `json:"code"`
+	Message string       `json:"message"`
+	Details []FieldError `json:"details,omitempty"`
 }
 
 func Success(c *gin.Context, status int, data any) {
@@ -35,16 +36,16 @@ func Fail(
 	code string,
 	message string,
 ) {
-	c.AbortWithStatusJSON(status, APIResponse{
-		Success: false,
-		Error: &ErrorBody{
-			Code:    code,
-			Message: message,
-		},
-	})
+	fail(c, status, ErrorBody{Code: code, Message: message})
+}
+
+func fail(c *gin.Context, status int, body ErrorBody) {
+	c.AbortWithStatusJSON(status, APIResponse{Error: &body})
 }
 
 func HandleError(c *gin.Context, err error) {
+	var fieldErr *apperror.InvalidFieldError
+
 	switch {
 	case errors.Is(err, apperror.ErrNotFound):
 		Fail(c, http.StatusNotFound,
@@ -61,6 +62,13 @@ func HandleError(c *gin.Context, err error) {
 	case errors.Is(err, apperror.ErrForbidden):
 		Fail(c, http.StatusForbidden,
 			"FORBIDDEN", "Access denied")
+
+	case errors.As(err, &fieldErr):
+		fail(c, http.StatusBadRequest, ErrorBody{
+			Code:    "INVALID_INPUT",
+			Message: "Invalid request data",
+			Details: []FieldError{{Field: fieldErr.Field, Message: fieldErr.Message}},
+		})
 
 	case errors.Is(err, apperror.ErrInvalidInput):
 		Fail(c, http.StatusBadRequest,

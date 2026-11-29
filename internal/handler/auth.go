@@ -24,16 +24,8 @@ func NewAuthHandler(
 }
 
 func (h *AuthHandler) Register(c *gin.Context) {
-	var req dto.RegisterRequest
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Fail(
-			c,
-			http.StatusBadRequest,
-			"VALIDATION_ERROR",
-			"Invalid registration data",
-		)
-
+	req, ok := bindJSON[dto.RegisterRequest](c)
+	if !ok {
 		return
 	}
 
@@ -51,16 +43,8 @@ func (h *AuthHandler) Register(c *gin.Context) {
 }
 
 func (h *AuthHandler) Login(c *gin.Context) {
-	var req dto.LoginRequest
-
-	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Fail(
-			c,
-			http.StatusBadRequest,
-			"VALIDATION_ERROR",
-			"Invalid login data",
-		)
-
+	req, ok := bindJSON[dto.LoginRequest](c)
+	if !ok {
 		return
 	}
 

@@ -56,7 +56,7 @@ func validateAssignees(
 	}
 
 	if count != int64(len(ids)) {
-		return nil, apperror.ErrInvalidInput
+		return nil, apperror.ErrAssigneeNotProjectMember
 	}
 
 	return ids, nil

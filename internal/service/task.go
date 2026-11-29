@@ -2,6 +2,7 @@ package service
 
 import (
 	"context"
+	"errors"
 	"strings"
 
 	"taskflow/internal/apperror"
@@ -58,6 +59,12 @@ func (s *TaskService) Create(
 		task,
 		req.AssigneeIDs,
 	); err != nil {
+		if errors.Is(err, apperror.ErrAssigneeNotProjectMember) {
+			return nil, &apperror.InvalidFieldError{
+				Field:   "assignee_ids",
+				Message: apperror.ErrAssigneeNotProjectMember.Error(),
+			}
+		}
 		return nil, err
 	}
 
@@ -176,12 +183,19 @@ func (s *TaskService) Assign(
 		return err
 	}
 
-	return s.tasks.AssignUsers(
+	err = s.tasks.AssignUsers(
 		ctx,
 		task.ID,
 		task.ProjectID,
 		req.UserIDs,
 	)
+	if errors.Is(err, apperror.ErrAssigneeNotProjectMember) {
+		return &apperror.InvalidFieldError{
+			Field:   "user_ids",
+			Message: apperror.ErrAssigneeNotProjectMember.Error(),
+		}
+	}
+	return err
 }
 
 func (s *TaskService) AddComment(

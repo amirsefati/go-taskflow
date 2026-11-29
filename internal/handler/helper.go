@@ -2,12 +2,29 @@ package handler
 
 import (
 	"net/http"
+	"reflect"
 	"strconv"
+	"strings"
 
 	"taskflow/internal/response"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
+	"github.com/go-playground/validator/v10"
 )
+
+func init() {
+	// Register JSON names before Gin validates and caches any request types.
+	if engine, ok := binding.Validator.Engine().(*validator.Validate); ok {
+		engine.RegisterTagNameFunc(func(field reflect.StructField) string {
+			name, _, _ := strings.Cut(field.Tag.Get("json"), ",")
+			if name == "-" {
+				return ""
+			}
+			return name
+		})
+	}
+}
 
 func parseID(
 	c *gin.Context,
@@ -39,13 +56,7 @@ func bindJSON[T any](
 	var req T
 
 	if err := c.ShouldBindJSON(&req); err != nil {
-		response.Fail(
-			c,
-			http.StatusBadRequest,
-			"VALIDATION_ERROR",
-			"Invalid request body",
-		)
-
+		response.ValidationError(c, err)
 		return req, false
 	}
 
